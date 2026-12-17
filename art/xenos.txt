@@ -1,0 +1,18 @@
+Built-in ImageGen
+Use case: stylized-concept
+Asset type: static sci-fi bestiary illustrations. ONE SQUARE 1:1 image of exactly NINE portraits as a regular equal 3 columns by 3 rows contact sheet. Full bleed, no margins and NO gaps or drawn separators. Three equal square tiles wide, three equal square tiles tall. The nine subjects are unrelated; keep every head, horn, crest and shoulder inside its own individual square. No words, letters, labels, numbers or typography.
+Style and framing across ALL NINE equal squares: original high-end gothic grimdark science fiction concept paintings of Warhammer 40,000 species in cinematic, painterly realism. Head-and-shoulder bust portrait of a SINGLE generic figure in EACH square, looking toward viewer's LEFT in dramatic three-quarter view. Center each head in its own tile, include the top of its helmet with breathing room, neck and shoulders at the bottom edge of its own tile. All head silhouettes and faces must read clearly at tiny thumbnail size. Sharp glossy highlights, lavish detail, intense pale ivory and saturated complementary colours. Background in each tile is blackened deep charcoal green mottled atmospheric mist dramatically backlit with luminous toxic lime green light, organic spores, high contrast rim lighting. Each portrait has a separate background of the same colour. No weapons, no gore, no bare bodies, no live-action people, no real people, no decorations outside the paintings. Just the portraits edge to edge, no strips, borders, dividers or visible grid lines.
+EXACT SUBJECT LAYOUT from left to right with three square portraits per row.
+TOP THIRD of image = T’au Empire.
+Top left: T’au Fireblade with white high-tech futuristic helmet, singular red optical lens on the left-facing side and antenna, ivory segmented armour.
+Top centre: T’au XV8 Crisis suit, robotic boxy battlesuit head with a cluster of glowing red sensors, electronic aerials, ochre and ivory angular armour with heavy collar.
+Top right: gigantic bulky T’au Riptide battlesuit with compact angular white helmet surrounded by MASSIVE machinery and armoured shoulders, icy blue glowing optics and grey-red markings.
+MIDDLE THIRD of image = Aeldari.
+Middle left: Howling Banshee with sweeping saturated red hair and elongated ivory screaming face mask.
+Middle centre: Farseer with tall runed ivory and deep teal helmet, red gems, dark recessed faceplate, gold ornament and intricate elven filigree.
+Middle right: Avatar of Khaine fiery dark molten metal deity, face of charcoal-black cracked glowing lava, two plumes of living fire and dramatic jagged bronze headdress.
+BOTTOM THIRD of image = Drukhari.
+Bottom left: Kabalite in spiked narrow black helmet, pointed aerodynamic crest and bright green eye slots.
+Bottom centre: Incubus with ominous ivory skull-like face mask, two large symmetrical curved horns sweeping upwards on black helmet, pinpoints of red light in the eyes.
+Bottom right: Archon sinister pale adult dark elf with sharply pointed ears, black swept back hair in a topknot, angular handsome face, wearing ornate glossy black and turquoise spiked armour.
+Exactly 9 distinct helmet and face silhouettes. Each column and row occupies exactly one third. All the figures face left. Do NOT draw text or labels.

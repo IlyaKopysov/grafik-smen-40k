@@ -1,0 +1,16 @@
+android/private/
+android/build/
+android/android-*/
+android/zulu*/
+*.jar
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+*.dpapi
+*.pem
+.env*
+local.properties
+.idea/
+*.json

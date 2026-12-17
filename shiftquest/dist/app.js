@@ -116,12 +116,14 @@ function calendar(){
 }
 function art(level,progress=0){
   let a=Roster.get(level), p=a.idx;
-  return `<div aria-hidden="true" class="art"><div class="image" style="background-image:url(${a.sheet}.webp);background-position:${p%3*50}% ${Math.floor(p/3)*50}%;filter:hue-rotate(${(progress*29+a.form*61)%360}deg) saturate(${100+progress%3*13}%)"></div></div>`
+  return `<div aria-hidden="true" class="art"><div class="image" style="background-image:url(${a.sheet}.webp);background-position:${p%3*50}% ${Math.floor(p/3)*50}%;filter:hue-rotate(${(progress*29)%360}deg) saturate(${100+progress%3*13}%)"></div></div>`
 }
+const xpText=n=>n.toLocaleString('ru-RU')+' XP';
+const factor=level=>'×'+(S.rank(level).gain/100).toLocaleString('ru-RU');
 function hero(){
   const {level,progress,need}=live, a=Roster.get(level), maxed=!need;
-  return `<button class="hero panel ${maxed?'maxed':''}" data-level="${level}" aria-label="Прочитать историю героя, ${a.name}, уровень ${level}">
-     ${art(level,progress)}<div class="hero-text ${a.name.length>12?'long':''}"><div class="badge">${icon('evolution')} Уровень ${level}</div><h2>${a.name}</h2><p>${a.group}</p>
+  return `<button class="hero panel ${maxed?'maxed':''}" data-level="${level}" aria-label="Прочитать историю героя, ${a.name}, уровень ${level}, множитель опыта ${factor(level)}">
+     ${art(level,progress)}<div class="hero-text ${a.name.length>12?'long':''}"><div class="badge">${icon('evolution')} Уровень ${level}<span class="factor" aria-label="Множитель опыта ${factor(level)}">${factor(level)}</span></div><h2>${a.name}</h2><p>${a.group}</p>
      <div class="road"><div>${maxed?'<b>Высший уровень</b>':`<span>До ур. ${level+1}</span><b>${progress} / ${need}</b>`}</div><i><em style="width:${maxed?100:100*progress/need}%"></em></i></div></div>
    </button>`;
 }
@@ -180,7 +182,10 @@ function evolution(){
     <section class="panel explanation">
       ${maxed?`<h2>Коллекция открыта</h2><p>Все ${Roster.list.length} портретов твои. Император остаётся с тобой. Зачтено смен — ${live.done}.</p>`:`<h2>Следующий уровень</h2>
       <button class="nextForm" data-level="${level+1}">${art(level+1)}<span>${a.name}<small>Осталось пройти ${unitsLeft(live.need-live.progress)}</small></span>${icon('right')}</button>
-      <p class="progressRule">Добавь смену до её начала. Опыт начислится автоматически, когда смена закончится.</p>`}
+      `}
+      <div class="xpRow"><span>Опыт за смену</span><strong>${factor(level)}</strong><b>+${xpText(S.rank(level).gain)}</b></div>
+      <p class="progressRule">${maxed?'Опыт продолжает расти после каждой зачтённой смены.':'За каждый уровень множитель растёт на 0,1. Добавь смену заранее, и опыт начислится после её окончания.'}</p>
+      <div class="xpTotals"><span>Всего ${xpText(live.xp)}</span>${maxed?'':`<button type="button" class="text accent" data-level="${Roster.list.length}">До Императора · ${units(S.rank(Roster.list.length).start-live.done)}</button>`}</div>
     </section></div>`;
 }
 const unitsLeft=n=>n+' '+noun(n,['смену','смены','смен']);
@@ -194,7 +199,7 @@ function statsView(){
     <div class="figures">${[['Смен по плану',all.length],['Пройдено',done.length],['Часов по плану',hours(minutes(all))],['Отработано',hours(minutes(done))]].map(([label,val])=>`<div><small>${label}</small><b>${val}</b></div>`).join('')}</div>
     <div class="line"><span>${icon('sun')} Дневные · ${all.length-nights}</span><span>${icon('moon')} Ночные · ${nights}</span></div>
     <h2>Все смены месяца</h2>${all.map(d=>`<button class="soon" data-day="${d}"><span class="miniIcon ${typeIcon(db.entries[d])}">${icon(typeIcon(db.entries[d]))}</span><span>${fmt(d)}<small>${done.includes(d)?(live.doneKeys.includes(d)?'Зачтена':'Без опыта'):live.active===d?'Идёт':'В планах'}</small></span><b>${money(db.entries[d].pay||0)}<small>${slot(db.entries[d])}</small></b>${icon('right')}</button>`).join('')||'<p class="muted">В этом месяце пока нет сохранённых смен.</p>'}
-    </section>${hero()}<section class="panel explanation"><h2>За всё время</h2><p>Завершено смен — ${live.completed}</p><p>Для уровня зачтено — ${live.done}</p><p>Отработано — ${hours(live.minutes)}</p>${button('pattern','Настроить график','repeat','ghost')}</section></div>`
+    </section>${hero()}<section class="panel explanation"><h2>За всё время</h2><p>Завершено смен — ${live.completed}</p><p>Для уровня зачтено — ${live.done}</p><p>Опыт героя — ${xpText(live.xp)}</p><p>Отработано — ${hours(live.minutes)}</p>${button('pattern','Настроить график','repeat','ghost')}</section></div>`
 }
 
 function render(){
@@ -218,9 +223,10 @@ function repaint(){
   if(live.pending!==null)when=Math.min(when,live.pending);
   timeHandle=setTimeout(tick,Math.max(100,when-now+30));
   if(live.done>previous){
-    if(previous<live.level*(live.level-1)/2)return `Уровень ${live.level} · ${Roster.get(live.level).name}`;
-    if(!live.need)return `Смены зачтены · Всего ${live.done}`;
-    return `Пройдено смен +${live.done-previous} · До уровня ${live.level+1} ещё ${live.need-live.progress}`
+    const earned=xpText(live.xp-S.experience(previous,Roster.list.length).xp);
+    if(previous<S.rank(live.level).start)return `+${earned} · Уровень ${live.level} · ${Roster.get(live.level).name}`;
+    if(!live.need)return `+${earned} · Всего ${units(live.done)}`;
+    return `+${earned} · До уровня ${live.level+1} ещё ${units(live.need-live.progress)}`
   }
   return '';
 }
@@ -373,10 +379,10 @@ function infoLevel(level,useFilter=false,keepOrder=false){
     else readingOrder=Array.from({length:Roster.list.length},(_,i)=>i+1);
   }
   biographyLevel=level;
-  const f=Roster.get(level),n=level*(level-1)/2;
+  const f=Roster.get(level),n=S.rank(level).start;
   const position=readingOrder.indexOf(level);
   const progress=level===live.level?live.progress:0;
-  const power=(level*100+Math.floor(100*progress/level)).toLocaleString('ru-RU');
+  const power=(level*100+Math.floor(100*progress/S.rank(level).need)).toLocaleString('ru-RU');
   const unlock=level===Roster.list.length&&level===live.level?'Высший уровень':level===live.level?'Твой текущий облик':level===1?'Стартовый облик':level<live.level?'Открыто за '+unitsLeft(n):'До открытия осталось пройти '+unitsLeft(n-live.done);
   dialog('Уровень '+level,`<article class="profile" aria-live="polite">
     <div class="portrait">
@@ -385,6 +391,7 @@ function infoLevel(level,useFilter=false,keepOrder=false){
       <button type="button" class="icon" data-action="nextForm" aria-label="Следующий портрет" ${position===readingOrder.length-1?'disabled':''}>${icon('right')}</button>
     </div>
     <h2 class="center">${f.name}</h2><p class="center meta">${f.group} · Мощь ${power}</p>
+    <div class="portraitXp">Опыт за смену <b>${factor(level)} · +${xpText(S.rank(level).gain)}</b></div>
     <p class="lore">${safe(f.lore)}</p>
     <div class="fact">${icon(level<=live.level?'done':'lock')}<span>${unlock}</span></div>
     ${view!=='evolution'?`<button type="button" class="text accent full" data-action="gallery">Открыть галерею</button>`:''}
@@ -421,7 +428,7 @@ function settings(){
     ${!native&&!matchMedia('(display-mode: standalone)').matches?
      (installEvent?button('install','Установить приложение','plus','solid full'):'<p class="hint">В Chrome на Android открой меню ⋮ и выбери «Добавить на главный экран».</p>'):''}
     <p class="hint">Фанатская галерея Warhammer 40,000. Порядок героев и очки мощи придуманы для календаря.</p>
-    <p class="hint">График смен 40K · 1.2.1 · Автоматический зачёт</p>`);
+    <p class="hint">График смен 40K · 1.3 · Множитель опыта</p>`);
 }
 function download(){
   const data=JSON.stringify({app:'smena',version:1,entries:db.entries});
@@ -479,4 +486,4 @@ window.addEventListener('pageshow',tick);
 $('.gear').innerHTML=icon('settings');
 $('.add').innerHTML=icon('plus')+'<span class="wide">Добавить смену</span><span class="narrow">Смена</span>';
 tick();
-if('serviceWorker' in navigator&&location.protocol!=='file:'&&!window.AndroidBackup)navigator.serviceWorker.register('./sw.js?v=121').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol!=='file:'&&!window.AndroidBackup)navigator.serviceWorker.register('./sw.js?v=130').catch(()=>{});

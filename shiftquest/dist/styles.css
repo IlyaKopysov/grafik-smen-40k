@@ -276,4 +276,19 @@ input::-webkit-date-and-time-value{text-align:left}
 @media(min-width:861px) and (max-width:970px){.top{gap:20px}nav{gap:15px}.logo img{width:29px}}
 @media(max-width:520px){.logo{font-size:clamp(1rem,4.7vw,1.35rem);gap:5px}.logo img{width:26px}.top{gap:6px}.right{gap:4px}}
 @media(max-width:379px){.add .narrow{display:none}.add{min-width:40px;padding:0 9px}}
+.hero .badge{gap:5px;letter-spacing:.65px;white-space:nowrap}
+.factor,.xpRow strong{letter-spacing:0;border:1px solid #bcf86938;background:#bcf86915;border-radius:7px;font-weight:600;padding:2px 6px;font-size:.81rem;color:var(--primary)}
+.hero.maxed .factor{background:#ffde9815;border-color:#ffde9844}
+.xpRow,.xpTotals,.portraitXp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.92rem}
+.xpRow{margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.xpRow b,.portraitXp b{font-weight:550;color:var(--primary)}
+.xpRow b{margin-left:auto}
+.xpTotals{margin-top:8px;font-size:.84rem;color:var(--muted);justify-content:space-between;gap:2px 10px}
+.explanation .xpTotals button{margin:0;padding:0;min-height:36px;font-size:inherit}
+.portraitXp{justify-content:center;color:#c3d0c8}
+@media(max-width:390px){
+ .hero .badge{font-size:.7rem;gap:4px;letter-spacing:.4px}
+ .hero .factor{padding:2px 4px;font-size:.75rem}
+ .xpRow{font-size:.86rem}
+}
 

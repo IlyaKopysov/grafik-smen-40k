@@ -44,29 +44,35 @@ test('overnight and 24-hour shifts finish the next day, including changes in UTC
 function assertProgress(entries, now, done, level, progress) {
   const stats = S.stats(entries, now);
   assert.deepEqual([stats.done, stats.level, stats.progress, stats.need],
-    [done, level, progress, level], 'Completed shifts: ' + done);
+    [done, level, progress, level === 1 ? 1 : 2], 'Completed shifts: ' + done);
 }
 
-test('successive levels require 1, 2, 3, 4 and more shifts through level 56', () => {
+test('every shift at each level awards the current multiplier and unlocks all 117 portraits in order', () => {
   const start = '2020-01-01';
   const now = at('2026-01-01', '00:00');
   const entries = {};
-  let done = 0;
-  for (let level = 1; level <= 55; level++) {
-    assertProgress(entries, now, done, level, 0);
-    for (let progress = 1; progress <= level; progress++) {
-      entries[S.add(start, done)] = day;
-      done++;
-      if (progress === level) {
-        assertProgress(entries, now, done, level + 1, 0);
-      } else if (level <= 5 || progress === 1 || progress === level - 1) {
-        assertProgress(entries, now, done, level, progress);
-      }
+  let done = 0, xp = 0;
+  for (let level = 1; level < 117; level++) {
+    const need = level === 1 ? 1 : level < 32 ? 2 : level < 72 ? 3 : level < 113 ? 4 : 5;
+    const gain = 100 + 10 * (level - 1);
+    assert.deepEqual(S.rank(level), {level, start:done, xpBefore:xp, need, gain});
+    for (let progress = 0; progress < need; progress++) {
+      const current = S.stats(entries, now);
+      assert.deepEqual([current.level, current.progress, current.need, current.xp],
+        [level, progress, need, xp]);
+      assert.ok(level >= Math.floor((1 + Math.sqrt(1 + 8 * done)) / 2));
+      entries[S.add(start, done++)] = day;
+      xp += gain;
     }
   }
+  assert.equal(done, 365);
+  assert.equal(xp, 278340);
+  assert.deepEqual(S.experience(365), {level:117, progress:0, need:0, xp});
+  assert.equal(S.experience(366).xp, xp + 1260);
+  assert.equal(S.rank(93).start, 265);
+  assert.equal(S.rank(116).start, 360);
   const restored = JSON.parse(JSON.stringify(entries));
   assert.equal(S.valid(restored), true);
-  assertProgress(restored, now, 1540, 56, 0);
   assert.deepEqual(S.stats(restored, now), S.stats(entries, now));
 });
 
@@ -77,10 +83,10 @@ test('only completed shifts count toward progress, with no duplicates after relo
     '2026-12-14': day, '2026-12-12': night
   };
   assert.deepEqual(S.stats({}, now), {
-    done: 0, level: 1, progress: 0, need: 1, minutes: 0, active: null, next: null, doneKeys: []
+    done: 0, xp: 0, level: 1, progress: 0, need: 1, minutes: 0, active: null, next: null, doneKeys: []
   });
   const expected = {
-    done: 2, level: 2, progress: 1, need: 2, minutes: 1245, active: '2026-12-16', next: '2026-12-17',
+    done: 2, xp: 210, level: 2, progress: 1, need: 2, minutes: 1245, active: '2026-12-16', next: '2026-12-17',
     doneKeys: ['2026-12-12', '2026-12-14']
   };
   assert.deepEqual(S.stats(entries, now), expected);
@@ -88,7 +94,7 @@ test('only completed shifts count toward progress, with no duplicates after relo
   const end = at('2026-12-17', '08:15');
   assertProgress(entries, end - 1, 2, 2, 1);
   assertProgress(entries, end, 3, 3, 0);
-  assertProgress(entries, at('2026-12-19', '10:00'), 5, 3, 2);
+  assertProgress(entries, at('2026-12-19', '10:00'), 5, 4, 0);
   entries['2026-12-16'] = {...night, end: '09:15'};
   const corrected = JSON.parse(JSON.stringify(entries));
   assert.deepEqual(S.stats(corrected, end), expected);

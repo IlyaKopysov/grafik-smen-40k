@@ -70,6 +70,40 @@ globalThis.Shifts = (() => {
     return plans;
   }
 
+  // Rebuild every rank from the same credited shifts. No XP field is accepted
+  // from storage or backups. Each shift earns its full reward at its starting
+  // rank. Rank thresholds round up to a whole shift, so no portrait is skipped.
+  const ranks = [];
+  function rank(level) {
+    if (!Number.isInteger(level) || level < 1 || level > 1000) throw new RangeError('Invalid level');
+    while (ranks.length < level) {
+      const n = ranks.length;
+      const previous = ranks[n - 1];
+      const gain = 100 + 10 * n;
+      const target = 100 + 16 * n + Math.round(24 * n * n / 100);
+      const need = Math.ceil(target / gain);
+      const start = previous ? previous.start + previous.need : 0;
+      const xpBefore = previous ? previous.xpBefore + previous.need * previous.gain : 0;
+      ranks.push(Object.freeze({level:n + 1, gain, need, start, xpBefore}));
+    }
+    return ranks[level - 1];
+  }
+
+  function experience(done, maxLevel = 117) {
+    let current = rank(1);
+    while (current.level < maxLevel && done >= current.start + current.need) {
+      current = rank(current.level + 1);
+    }
+    const maxed = current.level === maxLevel;
+    const shifts = done - current.start;
+    return {
+      level:current.level,
+      progress:maxed ? 0 : shifts,
+      need:maxed ? 0 : current.need,
+      xp:current.xpBefore + shifts * current.gain
+    };
+  }
+
   // Financial history includes all completed work. RPG progress uses only
   // unchanged scheduled shifts and never accrues more than once per date.
   function stats(entries, now = clock(), plans = null, maxLevel = 117) {
@@ -96,10 +130,8 @@ globalThis.Shifts = (() => {
       }
     }
     const done = doneKeys.length;
-    const level = Math.min(maxLevel, Math.floor((1 + Math.sqrt(1 + 8 * done)) / 2));
-    const maxed = level === maxLevel;
-    const progress = maxed ? 0 : done - level * (level - 1) / 2;
-    const result = {done, level, progress, need:maxed ? 0 : level, minutes, active, next, doneKeys};
+    const {level, progress, need, xp} = experience(done, maxLevel);
+    const result = {done, level, progress, need, minutes, active, next, doneKeys, xp};
     if (plans !== null) Object.assign(result, {completed, pending});
     return result;
   }
@@ -154,6 +186,6 @@ globalThis.Shifts = (() => {
     return entries;
   }
 
-  return Object.freeze({clock, record, scheduled, key, add, duration, times, status, stats, earnings, valid, cycle});
+  return Object.freeze({clock, record, scheduled, rank, experience, key, add, duration, times, status, stats, earnings, valid, cycle});
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = globalThis.Shifts;

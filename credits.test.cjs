@@ -20,7 +20,7 @@ test('a shift entered just before its start earns one credit at the exact end', 
     assert.equal(stats.active, now < start ? null : date);
   }
   assert.deepEqual(S.stats(entries, end, plans), {
-    done: 1, completed: 1, level: 2, progress: 0, need: 2, minutes: 540,
+    done: 1, xp: 100, completed: 1, level: 2, progress: 0, need: 2, minutes: 540,
     doneKeys: [date], active: null, next: null, pending: null
   });
 });
@@ -116,11 +116,11 @@ test('credit waits for both the local finish and the saved absolute deadline', (
   assert.equal(S.stats(entries, end, earlier).done, 1);
 });
 
-test('level 117 unlocks at 6786 credits and stays capped as totals keep increasing', () => {
+test('level 117 unlocks at 365 credits and stays capped as totals keep increasing', () => {
   const first = '2000-01-01';
   const entries = S.cycle(first, 6903, 1, 0, day);
   const plans = S.record(entries, {}, at(first, '08:00'));
-  for (const [count, level, progress, need] of [[6785, 116, 115, 116], [6786, 117, 0, 0],
+  for (const [count, level, progress, need] of [[364, 116, 4, 5], [365, 117, 0, 0], [366, 117, 0, 0],
     [6787, 117, 0, 0], [6903, 117, 0, 0]]) {
     const now = at(S.add(first, count - 1), day.end);
     const stats = S.stats(entries, now, plans);
